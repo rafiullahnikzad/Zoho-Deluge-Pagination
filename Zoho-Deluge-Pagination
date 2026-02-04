@@ -1,0 +1,77 @@
+//Below pagination code is working to fetch the data
+
+allRecords = List();
+per_page = 200;
+iterationComplete = false;
+
+// Step 1: Static list of page numbers to attempt
+pageList = List();
+pageList.add(1);
+pageList.add(2);
+pageList.add(3);
+pageList.add(4);
+pageList.add(5);
+pageList.add(6);
+pageList.add(7);
+pageList.add(8);
+pageList.add(9);
+pageList.add(10);
+pageList.add(11);
+pageList.add(12);
+pageList.add(13);
+pageList.add(14);
+
+// Step 2: Loop using for each
+for each pageNum in pageList
+{
+    if(iterationComplete == false)
+    {
+        paginatedURL = "https://www.zohoapis.com/books/v3/chartofaccounts"
+                       + "?organization_id=96#####06543"
+                       + "&page=" + pageNum
+                       + "&per_page=" + per_page;
+
+        pageResponse = invokeurl
+        [
+            url : paginatedURL
+            type : GET
+            parameters : ""
+            connection : "zoho_books_connection"
+            content-type : "application/json"
+        ];
+
+        chartRecords = pageResponse.get("chartofaccounts");
+        if(chartRecords != null)
+        {
+            for each rec in chartRecords
+            {
+                allRecords.add(rec);
+            }
+        }
+
+        pageContext = pageResponse.get("page_context");
+        if(pageContext == null || pageContext.get("has_more_page") != true)
+        {
+            iterationComplete = true;
+            break;
+        }
+    }
+}
+
+// Final logging
+info "Total fetched: " + allRecords.size();
+// info allRecords.get("account_id");
+// Extract only account IDs
+accountIds = List();
+for each rec in allRecords
+{
+    accountId = rec.get("account_id");
+    if(accountId != null)
+    {
+        accountIds.add(accountId);
+    }
+}
+
+// 3. Log results
+info "Total account IDs: " + accountIds.size();
+info accountIds.toString();
